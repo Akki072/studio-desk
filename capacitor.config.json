@@ -1,0 +1,14 @@
+{
+  "appId": "com.studiodesk.app",
+  "appName": "Studio Desk",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
