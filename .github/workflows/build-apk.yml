@@ -31,23 +31,27 @@ jobs:
           npm ci
           npx cap sync android
 
-      - name: Restore the signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/studio-desk.jks"
-
-      - name: Build the signed APK
+      - name: Build the APK
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          KEYSTORE_FILE: ${{ runner.temp }}/studio-desk.jks
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/StudioDesk.apk"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            # Signed with the studio's own key (repository secrets), so updates install over the old app
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/studio-desk.jks"
+            export KEYSTORE_FILE="$RUNNER_TEMP/studio-desk.jks"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/StudioDesk.apk"
+          else
+            # No signing secrets yet: build an installable debug-signed APK
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/StudioDesk.apk"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
