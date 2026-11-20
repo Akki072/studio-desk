@@ -45,11 +45,11 @@ jobs:
             # Signed with the studio's own key (repository secrets), so updates install over the old app
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/studio-desk.jks"
             export KEYSTORE_FILE="$RUNNER_TEMP/studio-desk.jks"
-            ./gradlew assembleRelease --no-daemon
+            ./gradlew assembleRelease --no-daemon --stacktrace
             cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/StudioDesk.apk"
           else
             # No signing secrets yet: build an installable debug-signed APK
-            ./gradlew assembleDebug --no-daemon
+            ./gradlew assembleDebug --no-daemon --stacktrace
             cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/StudioDesk.apk"
           fi
 
